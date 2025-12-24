@@ -11,12 +11,6 @@
 测试终止条件：测试项的终止条件
 需求追踪关系：需求的追踪关系
 指标追踪关系：01-metrics
-父模块： 
-  - 模块名称： 父模块名称
-    模块标识： parent_module_00_template
-  - 模块名称： 子模块名称
-    模块标识： child_module_00_template
-  - 模块名称： 子子模块名称
-    模块标识： child_child_module_00_template
+
 
 
