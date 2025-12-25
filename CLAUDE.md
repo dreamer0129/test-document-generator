@@ -27,9 +27,9 @@ python scripts/generate_test_report_main.py
 
 ```bash
 # Compile generated LaTeX to PDF (must run from output directory)
-cd TEST_PLAN && xelatex -interaction=nonstopmode plan.tex
-cd TEST_CASE && xelatex -interaction=nonstopmode case.tex
-cd TEST_REPORT && xelatex -interaction=nonstopmode report.tex
+cd test_plan && xelatex -interaction=nonstopmode plan.tex
+cd test_case && xelatex -interaction=nonstopmode case.tex
+cd test_report && xelatex -interaction=nonstopmode report.tex
 ```
 
 ## High-Level Architecture
@@ -65,7 +65,7 @@ xelatex (compiles to PDF)
 - **`template/`** - Document-specific chapter templates (00-plan, 01-case, 02-report subdirectories)
 - **`common/`** - Shared LaTeX components (styles.tex, cover.tex, toc.tex, revision_history.tex, attachment.tex)
 - **`TEST_PLAN/, TEST_CASE/, TEST_REPORT/`** - Output directories containing:
-  - Individual chapter files (*.tex) - common chapters, data chapters, and traceability chapters
+  - Individual chapter files (\*.tex) - common chapters, data chapters, and traceability chapters
   - Main document file using `\input` to combine chapters
   - Compiled PDF files
 
