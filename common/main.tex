@@ -16,9 +16,9 @@
 % 文档元信息
 % ============================================================================
 
-\title{{ "{{ document_title }}" if document_title else "默认文档" }}}
-\author{{ "{{ author }}" if author else "作者" }}}
-\date{{ "{{ date }}" if date else "\today" }}}
+\title{默认文档}
+\author{作者}
+\date{\today}
 
 % ============================================================================
 % 正文开始
@@ -30,16 +30,13 @@
     \input{../common/cover.tex}
 
     % 修订历史
-    {% if include_revision_history %}
     \input{../common/revision_history.tex}
-    {% endif %}
 
     % 目录
-    {% if include_toc %}
     \input{../common/toc.tex}
-    {% endif %}
 
-    % 正文内容（由子类实现）
-    {{ content }}
+    % 正文内容
+    \section{示例内容}
+    这是文档的示例内容。
 
 \end{document}

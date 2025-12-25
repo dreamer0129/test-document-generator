@@ -18,6 +18,7 @@
 % ============================================================================
 
 \usepackage{ctex}  % 中文支持
+\usepackage{titlesec}  % 标题格式设置
 
 % 设置正文字体：宋体五号
 \renewcommand{\normalsize}{\fontsize{10.5pt}{10.5pt}\selectfont}
@@ -123,14 +124,14 @@
 % 表格题注：放在表格上方，黑体五号
 \captionsetup[table]{
     position=top,
-    font=\fontsize{10.5pt}{10.5pt}\bfseries,
+    font={bf,small},
     skip=6pt
 }
 
 % 图片题注：放在图片下方，黑体五号
 \captionsetup[figure]{
     position=bottom,
-    font=\fontsize{10.5pt}{10.5pt}\bfseries,
+    font={bf,small},
     skip=6pt
 }
 
