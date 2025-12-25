@@ -37,11 +37,18 @@
 
     \input{../common/attachment.tex}
 
+    % 禁用修订历史和目录的页码
+    \pagestyle{empty}
+
     % 修订历史
     \input{../common/revision_history.tex}
 
     % 目录
     \input{../common/toc.tex}
+
+    % 正文页码从第一页开始，恢复页码显示
+    \pagestyle{plain}
+    \setcounter{page}{1}
 
     % 正文内容
     \section{示例内容}
