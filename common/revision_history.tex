@@ -1,0 +1,21 @@
+% 附页和修订版本历史
+
+% 空白页
+\thispagestyle{empty}
+\mbox{}
+\clearpage
+
+% 修订版本历史页
+\section*{修订版本历史}
+
+\begin{tabular}{|c|c|c|c|c|}
+    \hline
+    \textbf{版本号} & \textbf{修订日期} & \textbf{修订部门} & \textbf{修订人} & \textbf{修订说明} \\
+    \hline
+    {% for record in version_history %}
+    {{ record.version }} & {{ record.date }} & {{ record.department }} & {{ record.author }} & {{ record.description }} \\
+    \hline
+    {% endfor %}
+\end{tabular}
+
+\clearpage

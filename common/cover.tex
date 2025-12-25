@@ -1,0 +1,49 @@
+% 封面模板
+
+\begin{titlepage}
+    \centering
+
+    % 上边距
+    \vspace*{2cm}
+
+    % 项目名称 - 黑体一号，居中显示，加粗
+    {\fontsize{26pt}{26pt}\selectfont\bfseries\heiti{{ document_title }} \par}
+
+    \vspace{1cm}
+
+    % 文档类型 - 黑体四号
+    {\fontsize{14pt}{14pt}\selectfont\bfseries\heiti{{ document_type }} \par}
+
+    \vspace{2cm}
+
+    % 信息表格 - 宋体四号，居中显示
+    \begin{tabular}{|c|c|}
+        \hline
+        \multicolumn{2}{|c|}{\textbf{文档信息}} \\
+        \hline
+        项目名称 & {{ project_name }} \\
+        \hline
+        编制部门 & {{ department }} \\
+        \hline
+        编制人员 & {{ author }} \\
+        \hline
+        编制日期 & {{ date }} \\
+        \hline
+        版本号 & {{ version }} \\
+        \hline
+        状态 & {{ status }} \\
+        \hline
+    \end{tabular}
+
+    \vspace{3cm}
+
+    % 脚注
+    {\fontsize{10.5pt}{10.5pt}\selectfont
+        \vfill
+        本文档为机密文件，仅供指定人员使用。 \\
+        未经授权，不得复制或传播。
+    \par}
+
+\end{titlepage}
+
+\clearpage

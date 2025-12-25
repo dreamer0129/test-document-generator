@@ -1,0 +1,179 @@
+% 样式定义 - 所有文档通用
+
+% ============================================================================
+% 页面设置
+% ============================================================================
+
+% 页边距：上 2.54 厘米，下 2.54 厘米，左 3.18 厘米，右 3.18 厘米
+\usepackage[
+    top=2.54cm,
+    bottom=2.54cm,
+    left=3.18cm,
+    right=3.18cm,
+    footskip=0.7cm
+]{geometry}
+
+% ============================================================================
+% 字体和语言设置
+% ============================================================================
+
+\usepackage{ctex}  % 中文支持
+
+% 设置正文字体：宋体五号
+\renewcommand{\normalsize}{\fontsize{10.5pt}{10.5pt}\selectfont}
+
+% ============================================================================
+% 行距设置
+% ============================================================================
+
+% 设置行距为固定值 18 磅
+\usepackage{setspace}
+\setstretch{1.5}  % 大约相当于 18 磅行距
+
+% ============================================================================
+% 标题格式设置
+% ============================================================================
+
+% 一级标题：宋体五号加粗，段前 6 磅，段后 6 磅
+\titleformat{\section}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries}
+    {\thesection}
+    {1em}
+    {}
+\titlespacing{\section}
+    {0pt}{6pt}{6pt}
+
+% 二级标题
+\titleformat{\subsection}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries}
+    {\thesubsection}
+    {1em}
+    {}
+\titlespacing{\subsection}
+    {0pt}{6pt}{6pt}
+
+% 三级标题
+\titleformat{\subsubsection}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries}
+    {\thesubsubsection}
+    {1em}
+    {}
+\titlespacing{\subsubsection}
+    {0pt}{6pt}{6pt}
+
+% ============================================================================
+% 段落格式设置
+% ============================================================================
+
+% 正文段落：首行缩进 2 字符
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+
+% 段落间距
+\setlength{\parskip}{0pt}
+
+% ============================================================================
+% 列表格式设置
+% ============================================================================
+
+\usepackage{enumitem}
+
+% 无序列表
+\setlist[itemize]{
+    leftmargin=2em,
+    labelsep=0.5em,
+    itemsep=0pt,
+    parsep=0pt
+}
+
+% 有序列表
+\setlist[enumerate]{
+    leftmargin=2em,
+    labelsep=0.5em,
+    itemsep=0pt,
+    parsep=0pt
+}
+
+% ============================================================================
+% 表格格式设置
+% ============================================================================
+
+\usepackage{booktabs}
+\usepackage{array}
+
+% 表格字体：表头小五加粗，居中对齐；内容小五，两端对齐
+\newcommand{\tablehead}[1]{\textbf{\fontsize{9pt}{9pt}\selectfont #1}}
+\newcommand{\tablecontent}[1]{\fontsize{9pt}{9pt}\selectfont #1}
+
+% 表格默认行高
+\renewcommand{\arraystretch}{1.2}
+
+% ============================================================================
+% 图表标题
+% ============================================================================
+
+\usepackage{caption}
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    textfont=bf,
+    justification=centering
+}
+
+% 表格题注：放在表格上方，黑体五号
+\captionsetup[table]{
+    position=top,
+    font=\fontsize{10.5pt}{10.5pt}\bfseries,
+    skip=6pt
+}
+
+% 图片题注：放在图片下方，黑体五号
+\captionsetup[figure]{
+    position=bottom,
+    font=\fontsize{10.5pt}{10.5pt}\bfseries,
+    skip=6pt
+}
+
+% ============================================================================
+% 代码块格式设置
+% ============================================================================
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+    language=python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+    frame=single,
+    framesep=5pt,
+    xleftmargin=5pt,
+    xrightmargin=5pt,
+    captionpos=b
+}
+
+% ============================================================================
+% 链接和引用
+% ============================================================================
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    filecolor=blue
+}
+
+% ============================================================================
+% 其他实用包
+% ============================================================================
+
+\usepackage{graphicx}  % 图片支持
+\usepackage{amsmath}   % 数学公式
+\usepackage{amssymb}   % 数学符号
+\usepackage{color}     % 颜色支持
