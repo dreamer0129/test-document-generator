@@ -27,13 +27,22 @@
 % 行距设置
 % ============================================================================
 
-% 设置行距为固定值 18 磅
+% 设置行距为固定值 1.82 倍（约 18.2 磅）
 \usepackage{setspace}
-\setstretch{1.5}  % 大约相当于 18 磅行距
+\setstretch{1.82}
+
+% 正文两端对齐
+\usepackage{ragged2e}
+\justifying
 
 % ============================================================================
 % 标题格式设置
 % ============================================================================
+
+% 设置标题编号格式：section 为 1 2 3，subsection 为 1.1 1.2，subsubsection 为 1.1.1
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
 
 % 一级标题：宋体五号加粗，段前 6 磅，段后 6 磅
 \titleformat{\section}
@@ -46,7 +55,7 @@
 
 % 二级标题
 \titleformat{\subsection}
-    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries\raggedright}
     {\thesubsection}
     {1em}
     {}
@@ -55,7 +64,7 @@
 
 % 三级标题
 \titleformat{\subsubsection}
-    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries\raggedright}
     {\thesubsubsection}
     {1em}
     {}
