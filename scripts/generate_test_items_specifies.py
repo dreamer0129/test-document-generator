@@ -144,16 +144,17 @@ class TestItemsSpecifiesGenerator:
         caption = f"表 {table_counter} {test_name}测试"
         latex_lines.append(f"\\caption{{{caption}}}")
 
-        # 表格列定义：4列
-        # 列1：字段名（固定宽度）
-        # 列2：字段值（自动宽度）
-        # 列3：标识标签（固定宽度）
-        # 列4：标识值（自动宽度）
-        latex_lines.append("\\begin{tabularx}{\\textwidth}{|p{2.5cm}|X|p{1.5cm}|X|}")
+        # 使用简单的 tabular 环境，避免 tabularx 中的 multicolumn 问题
+        # 2 列：字段名 + 字段值
+        latex_lines.append("\\begin{tabular}{|p{3cm}|p{9cm}|}")
         latex_lines.append("\\hline")
 
-        # 第一行：测试项名称和标识
-        latex_lines.append(f"测试项名称 &  & 标识 &  \\\\")
+        # 第一行：测试项名称
+        latex_lines.append(f"测试项名称 & {test_name} \\\\")
+        latex_lines.append("\\hline")
+
+        # 标识行
+        latex_lines.append(f"标识 & {test_id} \\\\")
         latex_lines.append("\\hline")
 
         # 定义要显示的字段
@@ -171,11 +172,11 @@ class TestItemsSpecifiesGenerator:
             value = test_item.get(field_key, '')
             formatted_value = self._format_field_value(value)
 
-            # LaTeX表格行：字段名 & 值 & & （合并后3列）
-            latex_lines.append(f"{field_label} & \\multicolumn{{3}}{{l|}}{{{formatted_value}}} \\\\")
+            # LaTeX表格行
+            latex_lines.append(f"{field_label} & {formatted_value} \\\\")
             latex_lines.append("\\hline")
 
-        latex_lines.append("\\end{tabularx}")
+        latex_lines.append("\\end{tabular}")
         latex_lines.append("\\end{table}")
 
         return "\n".join(latex_lines)
