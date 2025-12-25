@@ -27,8 +27,7 @@
 test-document/
 ├── data/                          # 测试数据（YAML 格式）
 │   ├── 00-test-metrics/          # 验收指标
-│   ├── 01-test-plan/             # 测试项（支持层级结构）
-│   └── 02-test-case/             # 测试用例（支持层级结构）
+│   └── 01-test-data/             # 测试项与测试用例（支持层级结构）
 │
 ├── scripts/                       # 生成脚本
 │   ├── generate_test_plan_main.py      # 生成测试大纲
@@ -91,24 +90,30 @@ cd TEST_PLAN && xelatex -interaction=nonstopmode plan.tex
 内容: 系统响应时间不超过 500ms
 ```
 
-#### 🔍 测试项 (`data/01-test-plan/`)
+#### 🔍 测试项 (`data/01-test-data/`)
 
-采用**层级目录结构**组织，支持模块嵌套。
+采用**层级目录结构**组织，支持模块嵌套。每个测试项用一个 `plan.yaml` 文件表示，测试项内的测试用例存放在同目录下的 `test_case/` 子目录中。
 
 **目录结构示例**:
 
 ```
-01-test-plan/
+01-test-data/
 ├── 001-login-module/              # 父模块
 │   ├── metadata.yaml              # 模块元数据
-│   ├── 001-test-plan.yaml        # 测试项 1
-│   ├── 002-test-plan.yaml        # 测试项 2
-│   └── 001-auth-submodule/       # 子模块
+│   ├── plan.yaml                  # 测试项
+│   ├── test_case/                 # 测试用例目录
+│   │   ├── 001-test-case.yaml     # 用例 1
+│   │   └── 002-test-case.yaml     # 用例 2
+│   └── 001-auth-submodule/        # 子模块
 │       ├── metadata.yaml
-│       └── 001-test-plan.yaml
+│       ├── plan.yaml              # 测试项
+│       └── test_case/
+│           └── 001-test-case.yaml
 └── 002-user-module/
     ├── metadata.yaml
-    └── 001-test-plan.yaml
+    ├── plan.yaml
+    └── test_case/
+        └── 001-test-case.yaml
 ```
 
 **metadata.yaml 格式**:
@@ -118,7 +123,7 @@ MODULE_NAME: 001-login-module
 MODULE_ID: login-module
 ```
 
-**测试项 YAML 格式** (`001-test-plan.yaml`):
+**测试项 YAML 格式** (`plan.yaml`):
 
 ```yaml
 测试项名称: 用户登录功能
@@ -136,23 +141,25 @@ MODULE_ID: login-module
 指标追踪关系: 01-metrics
 ```
 
-#### ✅ 测试用例 (`data/02-test-case/`)
+#### ✅ 测试用例 (`data/01-test-data/*/test_case/`)
 
-采用**层级目录结构**，每个测试项可包含多个测试用例。
+测试用例存放在测试项所在目录下的 `test_case/` 子目录中，与其对应的测试项保持紧密的组织关系。每个测试用例一个 YAML 文件。
 
 **目录结构示例**:
 
 ```
-02-test-case/
+01-test-data/
 ├── 001-login-module/
 │   ├── metadata.yaml
-│   ├── 001-login-test/           # 对应于测试项 001
-│   │   ├── metadata.yaml
-│   │   ├── 001-test-case.yaml   # 用例 1
-│   │   └── 002-test-case.yaml   # 用例 2
-│   └── 002-user-profile-test/
+│   ├── plan.yaml              # 测试项
+│   ├── test_case/             # 测试用例目录
+│   │   ├── 001-test-case.yaml # 用例 1
+│   │   └── 002-test-case.yaml # 用例 2
+│   └── 002-auth-submodule/    # 子模块
 │       ├── metadata.yaml
-│       └── 001-test-case.yaml
+│       ├── plan.yaml
+│       └── test_case/
+│           └── 001-test-case.yaml
 ```
 
 **测试用例 YAML 格式** (`001-test-case.yaml`):
