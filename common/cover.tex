@@ -1,5 +1,8 @@
 % 封面模板
 
+% 定义 \heiti 命令以兼容 IDE 检查（由 ctex 包在运行时提供）
+\providecommand{\heiti}{}
+
 \begin{titlepage}
     % 页边距调整
     \setlength{\parindent}{0pt}
@@ -13,14 +16,14 @@
     \begin{minipage}{0.5\textwidth}
         \vspace*{0.5cm}
         \raggedleft
-        \fontsize{11pt}{11pt}\selectfont 机密$\star$XX年
+        \fontsize{16pt}{16pt}\selectfont\bfseries\heiti XX密$\bigstar$XX年
     \end{minipage}
 
     \vspace{0.3cm}
 
     % 分类号
     \noindent
-    \hfill{\fontsize{12pt}{12pt}\selectfont KJ/JS(XX)1021-2XX}\hspace{1cm}
+    \hfill{\fontsize{14pt}{14pt}\selectfont\bfseries\rmfamily KJ/JS (XX) 1021--2XX}\hspace{1cm}
 
     \vspace{0.2cm}
 
@@ -32,11 +35,10 @@
 
     % 主标题区域
     \centering
-    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti "XXX"项目 \par}
-
+    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti "XXX"项目\par}
 
     % 副标题
-    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti 2025年 12 月合同节点考核测试大纲 \par}
+    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti 2025年 12 月合同节点考核测试大纲\par}
 
     \vspace{2cm}
 
@@ -44,18 +46,18 @@
 
     % 表格
     \centering
-    \setlength{\tabcolsep}{15pt}
+    \setlength{\tabcolsep}{0pt}
     \renewcommand{\arraystretch}{1.8}
     {\fontsize{11pt}{11pt}\selectfont
-    \begin{tabular}{|c|c|c|}
+    \begin{tabular}{|>{\centering\arraybackslash}p{40pt}|>{\centering\arraybackslash}p{90pt}|>{\centering\arraybackslash}p{40pt}|>{\centering\arraybackslash}p{90pt}|>{\centering\arraybackslash}p{40pt}|>{\centering\arraybackslash}p{90pt}|}
         \hline
-        \bfseries 校对 & \bfseries 审核 & \bfseries 批准 \\
+        校对 & & 审核 & & 批准 & \\
         \hline
-        日期 & 日期 & 日期 \\
+        日期 & & 日期 & & 日期 & \\
         \hline
-        编制 & 会签 & 标检 \\
+        编制 & & 会签 & & 标检 & \\
         \hline
-        日期 & 日期 & 日期 \\
+        日期 & & 日期 & & 日期 & \\
         \hline
     \end{tabular}
     }
@@ -69,7 +71,7 @@
     \vspace{1.5cm}
 
     % 组织信息
-    {\fontsize{14pt}{14pt}\selectfont\bfseries\heiti 国防科技大学计算机学院 \par}
+    {\fontsize{16pt}{16pt}\selectfont\bfseries\heiti 国防科技大学计算机学院\par}
 
 \end{titlepage}
 
