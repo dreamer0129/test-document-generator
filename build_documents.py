@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""
+自动编译测试文档脚本
+
+该脚本执行以下操作：
+1. 调用生成脚本生成LaTeX源文件
+2. 使用xelatex编译LaTeX为PDF
+3. 将PDF移动到result目录
+4. 删除编译中间文件
+"""
+
+import sys
+import shutil
+import subprocess
+from pathlib import Path
+
+
+class DocumentBuilder:
+    """文档构建器"""
+
+    def __init__(self, project_root):
+        self.project_root = Path(project_root)
+        self.scripts_dir = self.project_root / "scripts"
+        self.result_dir = self.project_root / "result"
+        self.result_dir.mkdir(exist_ok=True)
+
+        self.documents = [
+            {
+                "name": "test_plan",
+                "script": "generate_test_plan_main.py",
+                "main_file": "plan.tex",
+                "output_pdf": "plan.pdf",
+            },
+            {
+                "name": "test_case",
+                "script": "generate_test_case_main.py",
+                "main_file": "case.tex",
+                "output_pdf": "case.pdf",
+            },
+            {
+                "name": "test_report",
+                "script": "generate_test_report_main.py",
+                "main_file": "report.tex",
+                "output_pdf": "report.pdf",
+            },
+        ]
+
+    def generate_latex(self, doc_info):
+        """调用生成脚本生成LaTeX文件"""
+        script_path = self.scripts_dir / doc_info["script"]
+        doc_name = doc_info["name"]
+
+        print(f"\n{'='*60}")
+        print(f"生成 {doc_name} LaTeX文件...")
+        print(f"{'='*60}")
+
+        try:
+            result = subprocess.run(
+                [sys.executable, str(script_path)],
+                cwd=str(self.project_root),
+                capture_output=True,
+                text=True,
+                timeout=60
+            )
+
+            if result.returncode != 0:
+                print(f"❌ 生成失败: {doc_name}")
+                print(f"错误输出: {result.stderr}")
+                return False
+
+            print(f"✅ {doc_name} LaTeX文件生成成功")
+            if result.stdout:
+                print(result.stdout)
+            return True
+
+        except subprocess.TimeoutExpired:
+            print(f"❌ 生成超时: {doc_name}")
+            return False
+        except Exception as e:
+            print(f"❌ 生成异常: {doc_name}")
+            print(f"错误: {e}")
+            return False
+
+    def compile_latex(self, doc_info):
+        """使用xelatex编译LaTeX文件"""
+        doc_name = doc_info["name"]
+        doc_dir = self.project_root / doc_name
+        main_file = doc_info["main_file"]
+
+        print(f"\n{'='*60}")
+        print(f"编译 {doc_name} 为PDF...")
+        print(f"{'='*60}")
+
+        if not doc_dir.exists():
+            print(f"❌ 目录不存在: {doc_dir}")
+            return False
+
+        latex_file = doc_dir / main_file
+        if not latex_file.exists():
+            print(f"❌ LaTeX文件不存在: {latex_file}")
+            return False
+
+        try:
+            # 运行xelatex编译（使用nonstopmode允许生成PDF即使有错误）
+            cmd = [
+                "xelatex",
+                "-interaction=nonstopmode",
+                main_file
+            ]
+
+            result = subprocess.run(
+                cmd,
+                cwd=str(doc_dir),
+                capture_output=True,
+                text=True,
+                timeout=120
+            )
+
+            pdf_file = doc_dir / doc_info["output_pdf"]
+            if not pdf_file.exists():
+                print(f"❌ PDF文件生成失败: {pdf_file}")
+                print("编译日志:")
+                print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
+                return False
+
+            # 检查是否有致命错误
+            if "Fatal error" in result.stdout or "Emergency stop" in result.stdout:
+                print(f"⚠️  {doc_name} 编译有错误（但PDF已生成）")
+                print("错误信息:")
+                for line in result.stdout.split('\n'):
+                    if '!' in line or 'Error' in line:
+                        print(f"  {line}")
+            else:
+                print(f"✅ {doc_name} PDF编译成功")
+
+            return True
+
+        except subprocess.TimeoutExpired:
+            print(f"❌ 编译超时: {doc_name}")
+            return False
+        except Exception as e:
+            print(f"❌ 编译异常: {doc_name}")
+            print(f"错误: {e}")
+            return False
+
+    def copy_pdf_to_result(self, doc_info):
+        """复制PDF到result目录"""
+        doc_name = doc_info["name"]
+        doc_dir = self.project_root / doc_name
+        pdf_file = doc_dir / doc_info["output_pdf"]
+        result_pdf = self.result_dir / f"{doc_name}.pdf"
+
+        if not pdf_file.exists():
+            print(f"❌ PDF文件不存在: {pdf_file}")
+            return False
+
+        try:
+            shutil.copy2(pdf_file, result_pdf)
+            print(f"✅ 已复制PDF到: {result_pdf}")
+            return True
+        except Exception as e:
+            print(f"❌ 复制PDF失败: {e}")
+            return False
+
+    def cleanup_intermediate_files(self, doc_info):
+        """删除编译中间文件"""
+        doc_name = doc_info["name"]
+        doc_dir = self.project_root / doc_name
+
+        # 中间文件扩展名
+        intermediate_extensions = [".aux", ".log", ".out", ".toc", ".fls", ".fdb_latexmk"]
+
+        cleaned_count = 0
+        for ext in intermediate_extensions:
+            for file in doc_dir.glob(f"*{ext}"):
+                try:
+                    file.unlink()
+                    cleaned_count += 1
+                except Exception as e:
+                    print(f"⚠️  无法删除: {file} ({e})")
+
+        if cleaned_count > 0:
+            print(f"✅ 清理了 {cleaned_count} 个中间文件")
+        return True
+
+    def build_document(self, doc_info):
+        """构建单个文档的完整流程"""
+        doc_name = doc_info["name"]
+        print(f"\n\n{'#'*60}")
+        print(f"开始构建: {doc_name}")
+        print(f"{'#'*60}")
+
+        # 1. 生成LaTeX
+        if not self.generate_latex(doc_info):
+            print(f"⚠️  跳过后续步骤")
+            return False
+
+        # 2. 编译LaTeX
+        if not self.compile_latex(doc_info):
+            print(f"⚠️  跳过后续步骤")
+            return False
+
+        # 3. 复制PDF到result目录
+        if not self.copy_pdf_to_result(doc_info):
+            return False
+
+        # 4. 清理中间文件
+        self.cleanup_intermediate_files(doc_info)
+
+        print(f"\n✅ {doc_name} 构建完成\n")
+        return True
+
+    def build_all(self):
+        """构建所有文档"""
+        print("\n" + "="*60)
+        print("测试文档自动编译系统")
+        print("="*60)
+
+        results = {}
+        for doc_info in self.documents:
+            success = self.build_document(doc_info)
+            results[doc_info["name"]] = success
+
+        # 输出总结
+        print("\n" + "="*60)
+        print("编译总结")
+        print("="*60)
+
+        for doc_name, success in results.items():
+            status = "✅ 成功" if success else "❌ 失败"
+            print(f"{doc_name}: {status}")
+
+        # 输出result目录内容
+        print("\n" + "="*60)
+        print("输出文件位置")
+        print("="*60)
+        print(f"result目录: {self.result_dir}")
+        print("\n已生成文件:")
+        if self.result_dir.exists():
+            for pdf_file in sorted(self.result_dir.glob("*.pdf")):
+                size_mb = pdf_file.stat().st_size / (1024 * 1024)
+                print(f"  - {pdf_file.name} ({size_mb:.2f} MB)")
+
+        # 返回是否全部成功
+        return all(results.values())
+
+
+def main():
+    """主函数"""
+    project_root = Path(__file__).parent
+    builder = DocumentBuilder(project_root)
+
+    success = builder.build_all()
+
+    print("\n" + "="*60)
+    if success:
+        print("✅ 所有文档构建成功!")
+        return 0
+    else:
+        print("❌ 部分文档构建失败，请检查上面的错误信息")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
