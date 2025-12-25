@@ -1,18 +1,261 @@
-# 生成所有测试表格的latex代码，放入04-test-items-specifies.tex文件中
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 
-# 读取所有测试项的plan.yaml文件，按照文件夹名排序，优先读取000-***文件夹下的文件，然后是001-***，依次类推
-# 每个测试项表格的名字为测试项名称字段的值
-# data/01-test-data/下的测试项按照文件夹进行模块化组织，每个文件夹下的测试项为一个模块，模块名名和模块ID为该文件下的metadata.json指定；
-# 如果一个文件夹下没有metadata.json文件，则代表该文件夹为一个测试项，每个测试项文件夹包含一个plan.yaml文件和test_cases文件夹, test_cases文件夹下包含该测试项的所有测试用例yaml文件
-# 每个模块下可以包含子模块，子模块为该模块下的子文件夹，子模块的组织方式和模块相同
-# 根据文件夹的组织方式，生成对应的测试项表格。
-# 测试项表格参考 template/00-plan/demo/测试项表格.png
-# 编写了文档也按照该组织方式进行组织，每个模块为一个章节，每个子模块为该章节下的子章节，测试项表格放在对应的章节或子章节下，章节的标题为模块名（模块ID）
+r"""
+生成所有测试项表格的LaTeX代码，放入04-test-items-specifies.tex文件中
 
-# 例如：data/01-test-data/001-parent-module1/001-child-module/plan.yaml文件中, 001-child-module文件夹下有个plan.yaml文件，表示该文件夹为一个测试项；001-parent-module1文件夹下有个metadata.json文件，表示该文件夹为一个模块，001-child-module文件夹为001-parent-module1的子模块
-# 则生成的文档结构为：
-# 章节：001-parent-module1（模块名）
-#   子章节：001-child-module（子模块名）
-#     测试项表格：plan.yaml文件中的测试项名称字段的值
+读取所有测试项的plan.yaml文件，按照文件夹名排序，按照000-***、001-***...的顺序递归处理
+每个测试项表格的名字为测试项名称字段的值
 
+data/01-test-data/下的测试项按照文件夹进行模块化组织：
+  - 有metadata.yaml的文件夹为"模块"
+  - 没有metadata.yaml但有plan.yaml的文件夹为"测试项"
+  - 每个模块可包含子模块（子文件夹）
+
+文档结构：
+  - 每个模块为一个\section{}
+  - 每个子模块为一个\subsection{}
+  - 每个测试项表格放在对应章节下
+  - 章节标题格式：模块名 (模块ID)
+"""
+
+import sys
+import yaml
+from pathlib import Path
+from typing import Dict, List, Tuple, Optional
+import re
+
+
+class TestItemsSpecifiesGenerator:
+    def __init__(self, project_root: str):
+        self.project_root = Path(project_root)
+        self.data_dir = self.project_root / "data"
+        self.test_data_dir = self.data_dir / "01-test-data"
+        self.test_items: List[Dict] = []  # 所有测试项
+        self.section_number = 0  # 章节编号计数器
+
+    def _normalize_yaml_content(self, content: str) -> str:
+        """标准化YAML内容，修复常见的格式问题"""
+        # 替换中文冒号为英文冒号
+        content = content.replace('：', ':')
+
+        lines = []
+        for line in content.split('\n'):
+            # 修复列表项格式：-X 转换为 - X
+            if line.strip().startswith('-') and not line.strip().startswith('- '):
+                indent = len(line) - len(line.lstrip())
+                rest = line.lstrip()[1:].lstrip()
+                line = ' ' * indent + '- ' + rest
+
+            # 修复冒号后缺少空格的问题
+            if ':' in line and not line.strip().startswith('-'):
+                parts = line.split(':', 1)
+                if len(parts) == 2:
+                    key_part = parts[0]
+                    value_part = parts[1]
+                    if value_part and not value_part[0].isspace():
+                        value_part = ' ' + value_part
+                    line = key_part + ':' + value_part
+
+            lines.append(line)
+
+        return '\n'.join(lines)
+
+    def _load_yaml_file(self, file_path: Path) -> Optional[Dict]:
+        """加载YAML文件"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+                content = self._normalize_yaml_content(content)
+                return yaml.safe_load(content)
+        except Exception as e:
+            print(f"Error loading file {file_path}: {e}", file=sys.stderr)
+            return None
+
+    def _get_dir_sort_key(self, dir_path: Path) -> Tuple[int, str]:
+        """获取目录排序键（用于按000、001...排序）"""
+        dir_name = dir_path.name
+        # 提取目录名前缀的数字部分
+        match = re.match(r'(\d+)', dir_name)
+        if match:
+            prefix_num = int(match.group(1))
+            return (prefix_num, dir_name)
+        return (999, dir_name)
+
+    def _is_module(self, dir_path: Path) -> bool:
+        """检查目录是否为模块（是否有metadata.yaml）"""
+        return (dir_path / "metadata.yaml").exists()
+
+    def _is_test_item(self, dir_path: Path) -> bool:
+        """检查目录是否为测试项（是否有plan.yaml）"""
+        return (dir_path / "plan.yaml").exists()
+
+    def _load_module_metadata(self, dir_path: Path) -> Optional[Dict]:
+        """加载模块的metadata"""
+        metadata_file = dir_path / "metadata.yaml"
+        return self._load_yaml_file(metadata_file)
+
+    def _format_field_value(self, value) -> str:
+        """格式化字段值为LaTeX友好的字符串"""
+        if value is None:
+            return ""
+
+        if isinstance(value, list):
+            # 处理列表字段（如测试策略与方法）
+            formatted_items = []
+            for item in value:
+                if isinstance(item, dict):
+                    # 处理列表中的字典项
+                    for k, v in item.items():
+                        formatted_items.append(f"{k}：{v}")
+                else:
+                    formatted_items.append(str(item))
+            # 在LaTeX表格中，多行项使用\\分隔
+            return " \\\\ ".join(formatted_items)
+
+        # 转义LaTeX特殊字符
+        result = str(value)
+        result = result.replace('\\', '\\textbackslash{}')
+        result = result.replace('_', '\\_')
+        result = result.replace('&', '\\&')
+        result = result.replace('%', '\\%')
+        result = result.replace('#', '\\#')
+        result = result.replace('{', '\\{')
+        result = result.replace('}', '\\}')
+        return result
+
+    def _generate_test_item_table(self, test_item: Dict, table_counter: int) -> str:
+        """生成单个测试项的LaTeX表格"""
+        latex_lines = []
+
+        # 表格开始
+        latex_lines.append("\\begin{table}[htbp]")
+        latex_lines.append("\\centering")
+
+        # 表格标题
+        test_name = test_item.get('测试项名称', '未命名')
+        test_id = test_item.get('标识', '')
+
+        # 清理标识中的中文冒号
+        test_id = test_id.replace('：', '')
+
+        caption = f"表 {table_counter} {test_name}测试"
+        latex_lines.append(f"\\caption{{{caption}}}")
+
+        # 表格列定义：左列固定宽度，右列自动适应
+        latex_lines.append("\\begin{tabularx}{\\textwidth}{|p{3cm}|X|p{2cm}|}")
+        latex_lines.append("\\hline")
+
+        # 定义要显示的字段，按照表格图片的顺序
+        fields = [
+            ('测试项名称', '测试项名称'),
+            ('测试要求', '测试要求'),
+            ('测试策略与方法', '测试策略与方法'),
+            ('假设与约束', '假设与约束'),
+            ('优先级', '优先级'),
+            ('测试终止条件', '测试终止条件'),
+            ('需求追踪关系', '追踪关系'),
+        ]
+
+        # 生成表格行
+        for field_key, field_label in fields:
+            value = test_item.get(field_key, '')
+            formatted_value = self._format_field_value(value)
+
+            # LaTeX表格行
+            if field_key == '测试项名称':
+                # 第一行显示名称和标识
+                latex_lines.append(f"{field_label} & {test_name} & \\multirow{{7}}{{*}}{{{test_id}}} \\\\")
+            else:
+                # 其他行不显示标识列（通过multirow合并）
+                latex_lines.append(f"{field_label} & {formatted_value} & \\\\")
+
+            latex_lines.append("\\hline")
+
+        latex_lines.append("\\end{tabularx}")
+        latex_lines.append("\\end{table}")
+
+        return "\n".join(latex_lines)
+
+    def _process_directory(self, dir_path: Path, level: int = 0) -> str:
+        """递归处理目录，生成LaTeX内容"""
+        latex_lines = []
+
+        if not dir_path.exists() or not dir_path.is_dir():
+            return ""
+
+        # 获取该目录下的所有子项（按数字前缀排序）
+        sub_items = sorted(
+            [item for item in dir_path.iterdir() if item.is_dir()],
+            key=self._get_dir_sort_key
+        )
+
+        for item in sub_items:
+            if self._is_module(item):
+                # 该项是模块
+                metadata = self._load_module_metadata(item)
+                if metadata:
+                    module_name = metadata.get('MODULE_NAME', item.name)
+                    module_id = metadata.get('MODULE_ID', '')
+
+                    # 生成章节标题
+                    if level == 0:
+                        latex_lines.append(f"\\section{{{module_name}({module_id})}}")
+                    else:
+                        latex_lines.append(f"\\subsection{{{module_name}({module_id})}}")
+
+                    # 递归处理模块下的子项
+                    latex_lines.append(self._process_directory(item, level + 1))
+
+            elif self._is_test_item(item):
+                # 该项是测试项（直接包含plan.yaml）
+                plan_file = item / "plan.yaml"
+                test_item = self._load_yaml_file(plan_file)
+
+                if test_item:
+                    self.section_number += 1
+                    table_content = self._generate_test_item_table(test_item, self.section_number)
+                    latex_lines.append(table_content)
+                    latex_lines.append("")  # 添加空行分隔
+
+        return "\n".join(latex_lines)
+
+    def generate(self) -> str:
+        """执行完整的生成流程"""
+        if not self.test_data_dir.exists():
+            print(f"Error: Test data directory not found: {self.test_data_dir}", file=sys.stderr)
+            return ""
+
+        latex_content = self._process_directory(self.test_data_dir)
+        return latex_content
+
+
+def main():
+    # 获取项目根目录
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
+
+    # 创建生成器并执行
+    generator = TestItemsSpecifiesGenerator(str(project_root))
+    latex_content = generator.generate()
+
+    # 输出到标准输出
+    print(latex_content)
+
+    # 同时保存到输出文件
+    output_file = project_root / "test_plan" / "chapters" / "04-test-items-specifies.tex"
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_file, 'w', encoding='utf-8') as f:
+        # 添加文件头注释
+        f.write("% 本部分内容采用python脚本自动从data目录下获取自动构建\n")
+        f.write("% 该文件由 generate_test_items_specifies.py 自动生成\n")
+        f.write("% 请勿手动编辑此文件\n\n")
+        f.write(latex_content)
+
+    print(f"\n✓ 测试项表格已生成到: {output_file}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
 

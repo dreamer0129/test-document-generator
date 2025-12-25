@@ -87,6 +87,48 @@ class DocumentBuilder:
             print(f"错误: {e}")
             return False
 
+    def generate_test_items_specifies(self):
+        """生成测试项表格"""
+        script_path = self.scripts_dir / "generate_test_items_specifies.py"
+
+        print(f"\n{'='*60}")
+        print("生成测试项表格...")
+        print(f"{'='*60}")
+
+        if not script_path.exists():
+            print(f"❌ 脚本不存在: {script_path}")
+            return False
+
+        try:
+            result = subprocess.run(
+                [sys.executable, str(script_path)],
+                cwd=str(self.project_root),
+                capture_output=True,
+                text=True,
+                timeout=60
+            )
+
+            if result.returncode != 0:
+                print(f"❌ 测试项表格生成失败")
+                print(f"错误输出: {result.stderr}")
+                return False
+
+            print(f"✅ 测试项表格生成成功")
+            if result.stdout:
+                # 打印脚本的输出信息
+                for line in result.stdout.split('\n'):
+                    if line.strip():
+                        print(f"  {line}")
+            return True
+
+        except subprocess.TimeoutExpired:
+            print(f"❌ 测试项表格生成超时")
+            return False
+        except Exception as e:
+            print(f"❌ 测试项表格生成异常")
+            print(f"错误: {e}")
+            return False
+
     def generate_latex(self, doc_info):
         """调用生成脚本生成LaTeX文件"""
         script_path = self.scripts_dir / doc_info["script"]
@@ -232,10 +274,12 @@ class DocumentBuilder:
         print(f"开始构建: {doc_name}")
         print(f"{'#'*60}")
 
-        # 0. 生成指标与测试项覆盖关系表（仅在第一个文档时执行）
+        # 0. 生成指标与测试项覆盖关系表以及测试项表格（仅在第一个文档时执行）
         if doc_name == self.documents[0]["name"]:
             if not self.generate_metrics_coverage():
                 print(f"⚠️  指标覆盖关系表生成失败，继续构建...")
+            if not self.generate_test_items_specifies():
+                print(f"⚠️  测试项表格生成失败，继续构建...")
 
         # 1. 生成LaTeX
         if not self.generate_latex(doc_info):
