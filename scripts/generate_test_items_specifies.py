@@ -110,8 +110,8 @@ class TestItemsSpecifiesGenerator:
                         formatted_items.append(f"{k}：{v}")
                 else:
                     formatted_items.append(str(item))
-            # 在LaTeX表格中，多行项使用\\分隔
-            return " \\\\ ".join(formatted_items)
+            # 在表格中使用 \newline 代替 \\ 来换行
+            return "\\newline ".join(formatted_items)
 
         # 转义LaTeX特殊字符
         result = str(value)
@@ -122,6 +122,8 @@ class TestItemsSpecifiesGenerator:
         result = result.replace('#', '\\#')
         result = result.replace('{', '\\{')
         result = result.replace('}', '\\}')
+        result = result.replace('(', '\\textit{(}')
+        result = result.replace(')', '\\textit{)}')
         return result
 
     def _generate_test_item_table(self, test_item: Dict, table_counter: int) -> str:
@@ -199,11 +201,16 @@ class TestItemsSpecifiesGenerator:
                     module_name = metadata.get('MODULE_NAME', item.name)
                     module_id = metadata.get('MODULE_ID', '')
 
-                    # 生成章节标题
+                    # 为了避免PDF书签和目录中的括号问题，
+                    # 使用统一的格式：模块名 模块ID（用破折号或其他分隔符）
+                    # 两个标题都使用同样的格式
+                    title = f"{module_name} {module_id}"
+
+                    # 生成章节标题（不带[]short title，让LaTeX自动处理）
                     if level == 0:
-                        latex_lines.append(f"\\section{{{module_name}({module_id})}}")
+                        latex_lines.append(f"\\section{{{title}}}")
                     else:
-                        latex_lines.append(f"\\subsection{{{module_name}({module_id})}}")
+                        latex_lines.append(f"\\subsection{{{title}}}")
 
                     # 递归处理模块下的子项
                     latex_lines.append(self._process_directory(item, level + 1))
