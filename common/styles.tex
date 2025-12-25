@@ -38,6 +38,12 @@
 % 标题格式设置
 % ============================================================================
 
+% 启用 subsubsection 编号（默认 book 类 secnumdepth 为 2，只编号到 subsection）
+\setcounter{secnumdepth}{3}
+
+% 启用目录显示 subsubsection（默认 book 类 tocdepth 为 2，只显示到 subsection）
+\setcounter{tocdepth}{3}
+
 % 设置标题编号格式：section 为 1 2 3，subsection 为 1.1 1.2，subsubsection 为 1.1.1
 \renewcommand{\thesection}{\arabic{section}}
 \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
@@ -80,6 +86,9 @@
 
 % 段落间距
 \setlength{\parskip}{0pt}
+
+% 全局左对齐（防止中文自动居中）
+\raggedright
 
 % ============================================================================
 % 列表格式设置
