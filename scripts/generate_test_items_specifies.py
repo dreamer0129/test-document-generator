@@ -151,11 +151,16 @@ class TestItemsSpecifiesGenerator:
         # 列4: 标识值区域（可换行4cm）
         # \small 设置小五号字体，宋体在全局styles.tex中已设置
         latex_lines.append("\\small")
-        latex_lines.append("\\begin{tabular}{|p{3cm}|p{6cm}|p{1.6cm}|p{4cm}|}")
+        # 调整表格格式：增加左侧边框间距（解决左侧边框太近问题），增加行间距30%
+        latex_lines.append("\\renewcommand{\\arraystretch}{1.4}")  # 行间距提高40%
+        # 在第一列左侧添加3pt空白解决左侧边框太近问题，并微调列宽以避免过宽
+        latex_lines.append("\\begin{tabular}{|@{\\hspace{3pt}}p{2.9cm}|@{\\hspace{3pt}}p{6cm}|@{\\hspace{3pt}}p{1.6cm}|@{\\hspace{3pt}}p{4cm}|}")
         latex_lines.append("\\hline")
 
-        # 第一行：4个独立的单元格（测试项名称、空白、标识、空白），框架词语加粗
-        latex_lines.append("\\textbf{测试项名称} &  & \\textbf{标识} &  \\\\")
+        # 第一行：4个独立的单元格（测试项名称、测试项名称值、标识、标识值），框架词语加粗
+        formatted_test_name = self._format_field_value(test_name)
+        formatted_test_id = self._format_field_value(test_id)
+        latex_lines.append(f"\\textbf{{测试项名称}} & {formatted_test_name} & \\textbf{{标识}} & {formatted_test_id} \\\\")
         latex_lines.append("\\hline")
 
         # 定义要显示的字段
