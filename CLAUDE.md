@@ -34,18 +34,25 @@ cd TEST_REPORT && xelatex -interaction=nonstopmode report.tex
 
 ## High-Level Architecture
 
+The system uses a modular chapter-based approach where each document section is generated as an independent LaTeX file, then combined using LaTeX's `\input` command for final compilation.
+
 ### Data Flow Pipeline
 
-```
+```text
 YAML Test Data (data/)
     ↓
-YAMLLoader (loads & parses files)
+YAMLLoader (loads & parses YAML files)
     ↓
 DirectoryWalker (builds hierarchical module structure with metadata)
     ↓
-Latex Generator (the main part of )
+Chapter Generator (generates individual LaTeX chapter files)
+    ├─ Common Chapters (cover, toc, revision_history, etc.)
+    ├─ Data Chapters (section 4: test items/cases content)
+    └─ Traceability Chapters (requirements traceability tables)
     ↓
-LaTeX Output (TEST_PLAN/, TEST_CASE/, TEST_REPORT/)
+Main Document Generator (combines chapters using \input)
+    ↓
+Complete LaTeX Document (TEST_PLAN/, TEST_CASE/, TEST_REPORT/)
     ↓
 xelatex (compiles to PDF)
 ```
@@ -54,10 +61,45 @@ xelatex (compiles to PDF)
 
 - **`data/00-test-metrics/`** - Acceptance criteria YAML files (XX-metric-name.yaml format)
 - **`data/01-test-data/`** - Hierarchical test modules with metadata.yaml, plan.yaml, and test_case/ subdirectories
-- **`scripts/`** - Core Python modules (yaml_loader, directory_walker, latex_generator, template_renderer) and three main entry points
-- **`template/`** - Document-specific LaTeX templates (00-plan, 01-case, 02-report subdirectories)
-- **`common/`** - Shared LaTeX templates (styles.tex, cover.tex, toc.tex, revision_history.tex, attachment.tex)
-- **`TEST_PLAN/, TEST_CASE/, TEST_REPORT/`** - Output directories for generated LaTeX and PDF files
+- **`scripts/`** - Python modules for YAML loading, directory traversal, chapter generation, and main entry points
+- **`template/`** - Document-specific chapter templates (00-plan, 01-case, 02-report subdirectories)
+- **`common/`** - Shared LaTeX components (styles.tex, cover.tex, toc.tex, revision_history.tex, attachment.tex)
+- **`TEST_PLAN/, TEST_CASE/, TEST_REPORT/`** - Output directories containing:
+  - Individual chapter files (*.tex) - common chapters, data chapters, and traceability chapters
+  - Main document file using `\input` to combine chapters
+  - Compiled PDF files
+
+### Chapter-Based Generation
+
+The system generates documents using a modular chapter approach:
+
+**1. Common Chapters** - Standard sections for all document types:
+
+- Cover page (from common/cover.tex)
+- Table of contents (from common/toc.tex)
+- Revision history (from common/revision_history.tex)
+- Attachment/references (from common/attachment.tex)
+
+**2. Data-Driven Chapters** - Generated from YAML test data:
+
+- Section 4 content (test plans/cases/results based on plan.yaml and test_case/ data)
+- Requirements traceability tables (section 5/7, mapped from metrics and test requirements)
+
+**3. Document Assembly** - Main document combines chapters using LaTeX `\input`:
+
+```latex
+\input{common/cover.tex}
+\input{common/toc.tex}
+\input{chapters/section-04.tex}           % Data-driven content
+\input{chapters/section-05-traceability.tex}  % Requirements traceability
+\input{common/attachment.tex}
+```
+
+This modular approach enables:
+
+- Independent chapter updates without regenerating entire documents
+- Clear separation between static structure and dynamic content
+- Flexible document assembly and future customization
 
 ### Module Hierarchy System
 
