@@ -145,9 +145,11 @@ class MetricsCoverageGenerator:
         latex_lines.append("\\begin{table}[htbp]")
         latex_lines.append("\\centering")
         latex_lines.append("\\caption{XXXX与测试项覆盖性对照表}")
+        # 表格列定义：序号列居中，其他列左对齐
         latex_lines.append("\\begin{tabularx}{\\textwidth}{|c|X|X|}")
         latex_lines.append("\\hline")
-        latex_lines.append("序号 & 合同/补充协议 & 测试项 \\\\")
+        # 表头行：所有列都居中对齐并加粗
+        latex_lines.append("\\multicolumn{1}{|>{\\centering\\arraybackslash}c|}{\\textbf{序号}} & \\multicolumn{1}{|>{\\centering\\arraybackslash}X|}{\\textbf{合同/补充协议}} & \\multicolumn{1}{|>{\\centering\\arraybackslash}X|}{\\textbf{测试项}} \\\\")
         latex_lines.append("\\hline")
 
         # 按序号排序指标
@@ -182,15 +184,20 @@ class MetricsCoverageGenerator:
                     # 只有一个测试项，不需要multirow
                     latex_lines.append(f"{sequence_num} & {metric_content} & {first_item_str} \\\\")
                 else:
-                    # 多个测试项，使用multirow
+                    # 多个测试项，使用multirow，并在测试项行之间添加边框
                     latex_lines.append(f"\\multirow{{{num_items}}}{{*}}{{{sequence_num}}} & \\multirow{{{num_items}}}{{*}}{{{metric_content}}} & {first_item_str} \\\\")
+                    # 在第一个测试项后添加边框
+                    latex_lines.append("\\cline{3-3}")
 
-                    # 后续的测试项行
-                    for item in related_items[1:]:
+                    # 后续的测试项行，在测试项列添加边框
+                    for i, item in enumerate(related_items[1:], 1):
                         test_name = item.get('测试项名称', '未命名')
                         test_id = item.get('标识', 'unknown')
                         item_str = f"{test_name}({test_id})"
                         latex_lines.append(f" &  & {item_str} \\\\")
+                        # 在测试项列添加边框（除了最后一行，最后一行用\hline）
+                        if i < num_items - 1:
+                            latex_lines.append("\\cline{3-3}")
 
                 latex_lines.append("\\hline")
 
