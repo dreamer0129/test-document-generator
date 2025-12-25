@@ -151,7 +151,7 @@ class TestItemsSpecifiesGenerator:
         # 列4: 标识值区域（可换行4cm）
         # \small 设置小五号字体，宋体在全局styles.tex中已设置
         latex_lines.append("\\small")
-        latex_lines.append("\\begin{tabular}{|p{2.2cm}|p{6cm}|p{1.6cm}|p{4cm}|}")
+        latex_lines.append("\\begin{tabular}{|p{3cm}|p{6cm}|p{1.6cm}|p{4cm}|}")
         latex_lines.append("\\hline")
 
         # 第一行：4个独立的单元格（测试项名称、空白、标识、空白），框架词语加粗
