@@ -17,10 +17,14 @@
 % ============================================================================
 
 \newcommand{\projectname}{XXX 项目}
-\newcommand{\documentsubtitle}{2025年 12 月合同节点考核测试大纲}
-\title{\documentsubtitle}
-\author{作者}
-\date{\today}
+\newcommand{\documentsubtitle}{2025年12月合同节点考核测试大纲}
+
+% 附页命令定义
+
+\newcommand{\attachmentfileid}{XXX}
+\newcommand{\attachmentversion}{V0.0.1.1}
+\newcommand{\attachmentauthor}{李胜奎}
+\newcommand{\attachmentdate}{2025.12.17}
 
 % ============================================================================
 % 正文开始
@@ -30,6 +34,8 @@
 
     % 封面
     \input{../common/cover.tex}
+
+    \input{../common/attachment.tex}
 
     % 修订历史
     \input{../common/revision_history.tex}

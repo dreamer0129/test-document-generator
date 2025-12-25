@@ -1,0 +1,42 @@
+% 附页模板
+
+% 定义 \heiti 命令以兼容 IDE 检查（由 ctex 包在运行时提供）
+\providecommand{\heiti}{}
+
+\newpage
+\thispagestyle{empty}
+
+\noindent
+
+\vspace*{1.5cm}
+
+% 主标题
+\centering
+ {\fontsize{22pt}{22pt}\selectfont\bfseries\heiti \projectname\par}
+
+ % 副标题
+{\fontsize{22pt}{22pt}\selectfont\bfseries\heiti \documentsubtitle\par}
+
+\vspace{3cm}
+
+% 信息表格
+\centering
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.8}
+{\fontsize{11pt}{11pt}\selectfont
+\begin{tabular}{|>{\centering\arraybackslash}p{80pt}|>{\centering\arraybackslash}p{150pt}|}
+    \hline
+    \textbf{文件标识} & \attachmentfileid \\
+    \hline
+    \textbf{当前版本} & \attachmentversion \\
+    \hline
+    \textbf{作\quad 者} & \attachmentauthor \\
+    \hline
+    \textbf{完成日期} & \attachmentdate \\
+    \hline
+\end{tabular}
+}
+
+\vspace{6cm}
+
+\clearpage
