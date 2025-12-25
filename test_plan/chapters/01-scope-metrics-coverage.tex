@@ -1,6 +1,16 @@
 % 本部分内容采用python脚本自动从data目录下获取自动构建
-% 该文件由 genereate_metric_coverage_table.py 自动生成
-
-% 年度指标与测试项覆盖关系表格将在此自动生成
+% 该文件由 generate_metrics_coverage_table.py 自动生成
 % 请勿手动编辑此文件
 
+\begin{table}[htbp]
+\centering
+\caption{XXXX与测试项覆盖性对照表}
+\begin{tabularx}{\textwidth}{|c|X|X|}
+\hline
+序号 & 合同/补充协议 & 测试项 \\
+\hline
+\multirow{2}{*}{1} & \multirow{2}{*}{大规模数据存储} & 大文件存储1(big_file_storage1) \\
+ &  & 大文件存储2(big_file_storage2) \\
+\hline
+\end{tabularx}
+\end{table}
