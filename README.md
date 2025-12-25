@@ -1,81 +1,303 @@
-# 软件测试大纲、细则、报告相关生产脚本
+# TestDoc Generator
 
-本目录下包含了软件测试过程中常用的大纲、细则和报告的模板文件。这些模板旨在帮助测试人员规范化测试流程，提高测试效率和质量。
+> 🎯 **从结构化数据自动生成专业的软件测试文档** - 使用 YAML 数据定义测试信息，一键生成规范的测试大纲、细则和报告。
 
-通过运行脚本 `generate_test_plan.py`, `generate_test_case.py`, `generate_test_report.py` 可以生成对应的 latex 文件。
+![Status](https://img.shields.io/badge/status-in%20progress-yellow)
+![Python](https://img.shields.io/badge/python-3.8+-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-编译 latex 文件，可以生产测试大纲、细则和报告。
+---
 
-## 目录结构
+## ✨ 核心特性
 
-### TEST_PLAN
+- **📋 模块化数据结构** - 采用层级目录结构组织测试数据，支持无限级子模块嵌套
+- **🚀 自动化生成** - 从 YAML 配置一键生成 LaTeX 文档，无需手动排版
+- **📐 规范化格式** - 内置专业测试文档格式规范，确保文档风格一致
+- **🔗 追踪关联** - 支持测试需求、指标、用例之间的关联追踪
+- **🎨 可定制模板** - 灵活的 LaTeX 模板系统，易于定制和扩展
+- **📦 开箱即用** - 提供完整的模板示例和测试数据，快速上手
 
-存放测试大纲输出文件。
+---
 
-### TEST_CASE
+## 📚 快速开始
 
-存放测试细则输出文件。
-
-### TEST_REPORT
-
-存放测试报告输出文件。
-
-## 测试数据
-
-### 测试验收指标
-
-./data/test_metrics 中存放，每个指标一个 yaml 文件, 文件名格式为 `00-metric-name.yaml`, 文件命名规则为：
-
-- 其中 `00` 为测试指标编号,
-- `metric-name` 为指标名称.
-
-实例：
-
-- `01-response-time.yaml` 表示编号为 01 的验收指标。
-
-```yaml
+### 1️⃣ 项目结构概览
 
 ```
+test-document/
+├── data/                          # 测试数据（YAML 格式）
+│   ├── 00-test-metrics/          # 验收指标
+│   ├── 01-test-plan/             # 测试项（支持层级结构）
+│   └── 02-test-case/             # 测试用例（支持层级结构）
+│
+├── scripts/                       # 生成脚本
+│   ├── generate_test_plan_main.py      # 生成测试大纲
+│   ├── generate_test_case_main.py      # 生成测试细则
+│   └── generate_test_report_main.py    # 生成测试报告
+│
+├── template/                      # 文档特定模板
+│   ├── 00-plan/                  # 测试大纲模板
+│   ├── 01-case/                  # 测试细则模板
+│   └── 02-report/                # 测试报告模板
+│
+├── common/                        # 公共 LaTeX 模板
+│   ├── cover.tex                 # 封面
+│   ├── toc.tex                   # 目录
+│   └── styles.tex                # 样式定义
+│
+├── TEST_PLAN/                     # 输出：测试大纲
+├── TEST_CASE/                     # 输出：测试细则
+├── TEST_REPORT/                   # 输出：测试报告
+│
+└── README.md
+```
 
-### 测试项
+### 2️⃣ 基本使用
 
-./data/test_plan 中存放，每个测试项一个 yaml 文件, 文件名格式为 `000-test-item-name.yaml`, 文件命名规则为：
+```bash
+# 生成测试大纲
+python scripts/generate_test_plan_main.py
 
-- 其中 `000` 为测试项编号，三位数字，从 001 开始递增.
-- `test-item-name` 为测试项名称.
+# 生成测试细则
+python scripts/generate_test_case_main.py
 
-### 测试用例
+# 生成测试报告
+python scripts/generate_test_report_main.py
 
-./data/test_case 中存放，每个用例一个 yaml 文件, 文件名格式为 `000-001-test-case-name.yaml`, 文件命名规则为：
+# 编译 LaTeX 生成最终 PDF
+cd TEST_PLAN && xelatex -interaction=nonstopmode plan.tex
+```
 
-- 其中 `000` 为测试项编号，三位数字，从 001 开始递增.
-- `001` 为该测试项下的用例编号，三位数字，从 001 开始递增.
-- `test-case-name` 为用例名称.
+---
 
-## 脚本
+## 📖 详细使用指南
 
-### generate_test_plan.py
+### 测试数据组织
 
-基于 ./data/test_plan 中的 yaml 文件, 生成测试大纲的主要部分，形成 latex 文件；
+#### 🏷️ 验收指标 (`data/00-test-metrics/`)
 
-### generate_test_case.py
+存储测试验收指标，每个指标一个 YAML 文件。
 
-基于 ./data/test_case 中的 yaml 文件, 生成测试细则的主要部分，形成 latex 文件；
+**文件命名规则**: `XX-metric-name.yaml`
 
-### generate_test_report.py
+- `XX`: 指标编号（两位数字）
+- `metric-name`: 指标名称
 
-基于 ./data/test_case 中的 yaml 文件, 生成测试报告的主要部分，形成 latex 文件；
+**示例**: `01-response-time.yaml`
 
-## template
+```yaml
+编号: 01
+来源: 合同
+内容: 系统响应时间不超过 500ms
+```
 
-存放 latex 模板文件，用于生成测试大纲、细则和报告的 latex 文件。
+#### 🔍 测试项 (`data/01-test-plan/`)
 
-## common
+采用**层级目录结构**组织，支持模块嵌套。
 
-存放公共的 latex 模板文件，用于生成测试大纲、细则和报告的 latex 文件。
+**目录结构示例**:
 
-## 注意事项
+```
+01-test-plan/
+├── 001-login-module/              # 父模块
+│   ├── metadata.yaml              # 模块元数据
+│   ├── 001-test-plan.yaml        # 测试项 1
+│   ├── 002-test-plan.yaml        # 测试项 2
+│   └── 001-auth-submodule/       # 子模块
+│       ├── metadata.yaml
+│       └── 001-test-plan.yaml
+└── 002-user-module/
+    ├── metadata.yaml
+    └── 001-test-plan.yaml
+```
 
-- 测试大纲、细则和报告的模板文件均为 latex 格式，需要使用 latex 编译器进行编译。
-- 测试数据中的 yaml 文件均为 utf-8 编码格式，建议使用 utf-8 编码的文本编辑器进行编辑。
-- 生成的 latex 文件需要根据实际需求进行调整和修改，以满足具体项目的要求。
+**metadata.yaml 格式**:
+
+```yaml
+MODULE_NAME: 001-login-module
+MODULE_ID: login-module
+```
+
+**测试项 YAML 格式** (`001-test-plan.yaml`):
+
+```yaml
+测试项名称: 用户登录功能
+标识: login_basic
+测试要求: 验证用户能够成功登录系统
+测试策略与方法:
+  - 测试策略: 黑盒测试
+  - 测试方法: 功能测试
+假设与约束:
+  - 假设: 系统正常运行
+  - 约束: 需要网络连接
+优先级: 高
+测试终止条件: 所有测试用例执行完毕
+需求追踪关系: REQ-001
+指标追踪关系: 01-metrics
+```
+
+#### ✅ 测试用例 (`data/02-test-case/`)
+
+采用**层级目录结构**，每个测试项可包含多个测试用例。
+
+**目录结构示例**:
+
+```
+02-test-case/
+├── 001-login-module/
+│   ├── metadata.yaml
+│   ├── 001-login-test/           # 对应于测试项 001
+│   │   ├── metadata.yaml
+│   │   ├── 001-test-case.yaml   # 用例 1
+│   │   └── 002-test-case.yaml   # 用例 2
+│   └── 002-user-profile-test/
+│       ├── metadata.yaml
+│       └── 001-test-case.yaml
+```
+
+**测试用例 YAML 格式** (`001-test-case.yaml`):
+
+```yaml
+测试用例名称: 正常用户登录
+标识: TC-001-001
+追踪关系: test_plan_001
+测试用例综述: 测试正常用户使用正确的用户名密码登录系统
+用例初始化: 系统已启动，用户未登录
+前提与约束: 网络连接正常
+测试用例类型: 有效类
+测试步骤:
+  - 序号: 1
+    输入及操作: 输入用户名 admin
+    期望结果: 用户名输入框显示 admin
+  - 序号: 2
+    输入及操作: 输入密码 password123
+    期望结果: 密码输入框显示 ****
+  - 序号: 3
+    输入及操作: 点击登录按钮
+    期望结果: 系统提示登录成功，跳转到首页
+测试用例终止条件: 用户成功登录或出现错误提示
+测试结果判定准则: 系统成功跳转到首页视为通过
+测试用例执行结果: 通过
+设计人员: 张三
+操作人员: 李四
+测试人员: 王五
+测试时间: 2024-01-15
+```
+
+---
+
+## 🛠️ 项目状态
+
+| 功能         | 状态        | 说明                           |
+| ------------ | ----------- | ------------------------------ |
+| 核心脚本框架 | 🚧 进行中   | 实现 Python 生成器             |
+| 测试大纲生成 | 🚧 进行中   | 基础功能实现中                 |
+| 测试细则生成 | 🚧 进行中   | 等待模板完整后实现             |
+| 测试报告生成 | 🚧 进行中   | 统计分析功能实现中             |
+| LaTeX 模板   | ⚠️ 部分完成 | 大纲模板完成，细则和报告待补充 |
+| 使用文档     | 🚧 进行中   | 本文档持续更新                 |
+
+---
+
+## 📝 技术规范
+
+### LaTeX 文档格式要求
+
+遵循以下格式规范生成专业的测试文档：
+
+**字体设置**:
+
+- 标题：宋体五号，加粗
+- 正文：宋体五号
+- 表头：宋体小五，加粗，居中
+- 行距：固定值 18 磅
+
+**文档结构**:
+
+1. 封面 + 空白页
+2. 附页 + 空白页
+3. 修订版本历史 + 空白页
+4. 目录 + 空白页
+5. 正文各章节
+
+**多级列表**: 支持 5 级列表
+
+```
+1.
+1.1.
+1.1.1.
+1.1.1.1.
+1.1.1.1.1.
+```
+
+详见 [`template/格式.md`](./template/格式.md)
+
+### Python 脚本要求
+
+- Python 3.8+
+- 依赖包：PyYAML, Jinja2（待确定）
+- UTF-8 编码
+- 模块化设计，易于扩展
+
+---
+
+## 🎯 开发路线
+
+### Phase 1: 基础设施 (进行中)
+
+- [ ] 创建 YAML 加载模块
+- [ ] 创建目录遍历和元数据解析模块
+- [ ] 建立 LaTeX 生成基础框架
+- [ ] 完善公共 LaTeX 模板
+
+### Phase 2: 测试大纲生成器 (计划中)
+
+- [ ] 实现 `generate_test_plan_main.py`
+- [ ] 完成测试大纲 LaTeX 模板
+- [ ] 验证生成的文档质量
+
+### Phase 3: 测试细则生成器 (计划中)
+
+- [ ] 实现 `generate_test_case_main.py`
+- [ ] 集成测试细则模板
+- [ ] 支持测试步骤表格生成
+
+### Phase 4: 测试报告生成器 (计划中)
+
+- [ ] 实现 `generate_test_report_main.py`
+- [ ] 添加统计分析功能
+- [ ] 支持执行结果统计
+
+### Phase 5: 完善优化 (计划中)
+
+- [ ] 丰富示例数据
+- [ ] 完善使用文档
+- [ ] 添加命令行参数
+- [ ] 性能优化
+
+---
+
+## 📋 常见问题
+
+**Q: 如何修改文档样式？**
+A: 修改 `common/styles.tex` 中的全局样式定义，或修改 `template/` 目录下对应文档的特定模板。
+
+**Q: 支持多语言吗？**
+A: 当前仅支持中文，后续可扩展国际化支持。
+
+**Q: 如何添加新的测试项或用例？**
+A: 按照数据格式规范在 `data/` 目录下创建相应的 YAML 文件，重新运行脚本即可。
+
+**Q: 能否使用其他格式代替 LaTeX？**
+A: 当前架构基于 LaTeX，后续可扩展支持 Markdown、Word 等格式。
+
+---
+
+## 📦 依赖
+
+- Python 3.8+
+- PyYAML
+- Jinja2
+- xelatex（用于 LaTeX 编译）
+
+---
