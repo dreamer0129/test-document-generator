@@ -142,13 +142,20 @@ class TestItemsSpecifiesGenerator:
         caption = f"表 {table_counter} {test_name}测试"
         latex_lines.append(f"\\caption{{{caption}}}")
 
-        # 表格列定义：左列固定宽度，右列自动适应
-        latex_lines.append("\\begin{tabularx}{\\textwidth}{|p{3cm}|X|p{2cm}|}")
+        # 表格列定义：4列
+        # 列1：字段名（固定宽度）
+        # 列2：字段值（自动宽度）
+        # 列3：标识标签（固定宽度）
+        # 列4：标识值（自动宽度）
+        latex_lines.append("\\begin{tabularx}{\\textwidth}{|p{2.5cm}|X|p{1.5cm}|X|}")
         latex_lines.append("\\hline")
 
-        # 定义要显示的字段，按照表格图片的顺序
+        # 第一行：测试项名称和标识
+        latex_lines.append(f"测试项名称 &  & 标识 &  \\\\")
+        latex_lines.append("\\hline")
+
+        # 定义要显示的字段
         fields = [
-            ('测试项名称', '测试项名称'),
             ('测试要求', '测试要求'),
             ('测试策略与方法', '测试策略与方法'),
             ('假设与约束', '假设与约束'),
@@ -162,14 +169,8 @@ class TestItemsSpecifiesGenerator:
             value = test_item.get(field_key, '')
             formatted_value = self._format_field_value(value)
 
-            # LaTeX表格行
-            if field_key == '测试项名称':
-                # 第一行显示名称和标识
-                latex_lines.append(f"{field_label} & {test_name} & \\multirow{{7}}{{*}}{{{test_id}}} \\\\")
-            else:
-                # 其他行不显示标识列（通过multirow合并）
-                latex_lines.append(f"{field_label} & {formatted_value} & \\\\")
-
+            # LaTeX表格行：字段名 & 值 & & （合并后3列）
+            latex_lines.append(f"{field_label} & \\multicolumn{{3}}{{l|}}{{{formatted_value}}} \\\\")
             latex_lines.append("\\hline")
 
         latex_lines.append("\\end{tabularx}")
