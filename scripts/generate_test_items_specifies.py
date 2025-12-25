@@ -144,17 +144,16 @@ class TestItemsSpecifiesGenerator:
         caption = f"表 {table_counter} {test_name}测试"
         latex_lines.append(f"\\caption{{{caption}}}")
 
-        # 使用简单的 tabular 环境，避免 tabularx 中的 multicolumn 问题
-        # 2 列：字段名 + 字段值
-        latex_lines.append("\\begin{tabular}{|p{3cm}|p{9cm}|}")
+        # 使用 tabular 环境，4 列设计避免 tabularx 的兼容性问题
+        # 列1: 字段名（固定宽度2.2cm）
+        # 列2: 字段值区域1（可换行7cm）
+        # 列3: 标识标签（固定宽度1.5cm）
+        # 列4: 标识值区域（可换行3cm）
+        latex_lines.append("\\begin{tabular}{|p{2.2cm}|p{7cm}|p{1.5cm}|p{3cm}|}")
         latex_lines.append("\\hline")
 
-        # 第一行：测试项名称
-        latex_lines.append(f"测试项名称 & {test_name} \\\\")
-        latex_lines.append("\\hline")
-
-        # 标识行
-        latex_lines.append(f"标识 & {test_id} \\\\")
+        # 第一行：4个独立的单元格（测试项名称、空白、标识、空白）
+        latex_lines.append("测试项名称 &  & 标识 &  \\\\")
         latex_lines.append("\\hline")
 
         # 定义要显示的字段
@@ -167,13 +166,13 @@ class TestItemsSpecifiesGenerator:
             ('需求追踪关系', '追踪关系'),
         ]
 
-        # 生成表格行
+        # 生成表格行：字段名 & multicolumn(3列合并) & 字段值
         for field_key, field_label in fields:
             value = test_item.get(field_key, '')
             formatted_value = self._format_field_value(value)
 
-            # LaTeX表格行
-            latex_lines.append(f"{field_label} & {formatted_value} \\\\")
+            # 使用 multicolumn 合并后3列（后3列宽度：7+1.5+3=11.5cm）
+            latex_lines.append(f"{field_label} & \\multicolumn{{3}}{{p{{11.5cm}}|}}{{{formatted_value}}} \\\\")
             latex_lines.append("\\hline")
 
         latex_lines.append("\\end{tabular}")
