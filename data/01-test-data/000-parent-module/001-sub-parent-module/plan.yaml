@@ -10,4 +10,4 @@
 优先级：高
 测试终止条件：测试项的终止条件
 需求追踪关系：SRS-01
-指标追踪关系：01-metric.yaml
+metrics：01-metric.yaml 
