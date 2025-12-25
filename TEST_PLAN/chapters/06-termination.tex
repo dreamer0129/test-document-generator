@@ -1,0 +1,50 @@
+% 第6章 测试终止条件
+
+\section{测试终止条件}
+
+\subsection*{通过标准}
+
+测试项被认为已通过当满足以下所有条件：
+
+\begin{enumerate}
+    \item 所有计划的测试用例已执行
+    \item 测试用例通过率达到95\%以上
+    \item 发现的严重缺陷（Severity P1/P2）已全部解决并复测通过
+    \item 主要功能模块的覆盖率达到80\%以上
+\end{enumerate}
+
+\subsection*{失败标准}
+
+测试项被认为失败当出现以下情况之一：
+
+\begin{enumerate}
+    \item 发现的严重缺陷（Severity P1）影响系统基本功能且无法解决
+    \item 测试用例通过率低于90\%
+    \item 无法满足项目的性能或安全性要求
+    \item 出现无法重现或定位的批量用户投诉
+\end{enumerate}
+
+\subsection*{暂停和恢复条件}
+
+\textbf{暂停条件：}
+\begin{itemize}
+    \item 发现影响测试继续进行的严重环境问题
+    \item 测试工具发生严重故障
+    \item 关键需求变更导致测试计划需调整
+\end{itemize}
+
+\textbf{恢复条件：}
+\begin{itemize}
+    \item 问题已解决，环境恢复正常
+    \item 测试工具已修复
+    \item 新的测试计划已审批通过
+\end{itemize}
+
+\subsection*{测试日志和报告}
+
+\begin{itemize}
+    \item 每日生成测试执行日志
+    \item 每周生成测试进度总结报告
+    \item 缺陷修复与复测情况定期跟踪
+    \item 最终生成测试总结报告
+\end{itemize}

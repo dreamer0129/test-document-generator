@@ -1,0 +1,50 @@
+\documentclass[12pt, a4paper, openright, oneside]{book}
+
+% 导入全局样式
+\input{../common/styles.tex}
+
+% 定义文档变量
+\newcommand{\projectname}{XXX 项目}
+\newcommand{\documentsubtitle}{软件测试大纲}
+
+\begin{document}
+
+% ============================================================================
+% 前置部分：封面、附页、修订历史、目录
+% ============================================================================
+\input{chapters/00-cover.tex}
+\input{chapters/00-attachment.tex}
+\input{chapters/00-revision.tex}
+\input{chapters/00-toc.tex}
+
+% ============================================================================
+% 主体部分
+% ============================================================================
+
+% 第1章 范围
+\input{chapters/01-scope.tex}
+
+% 第2章 引用文档
+\input{chapters/02-references.tex}
+
+% 第3章 软件测试环境
+\input{chapters/03-environment.tex}
+
+% 第4章 测试说明
+\input{chapters/04-test-items.tex}
+
+% 第5章 测试进度
+\input{chapters/05-test-schedule.tex}
+
+% 第6章 测试终止条件
+\input{chapters/06-termination.tex}
+
+% 第7章 需求的可追踪性
+\input{chapters/07-traceability.tex}
+
+% ============================================================================
+% 结尾部分：附录
+% ============================================================================
+\input{chapters/99-appendix.tex}
+
+\end{document}
