@@ -1,48 +1,75 @@
 % 封面模板
 
 \begin{titlepage}
+    % 页边距调整
+    \setlength{\parindent}{0pt}
+
+    % 顶部 - LOGO 和分类信息
+    \noindent
+    \begin{minipage}{0.5\textwidth}
+        \vspace*{0.5cm}
+        \includegraphics[width=2.5cm]{../common/logo.png}
+    \end{minipage}%
+    \begin{minipage}{0.5\textwidth}
+        \vspace*{0.5cm}
+        \raggedleft
+        \fontsize{11pt}{11pt}\selectfont 机密$\star$XX年
+    \end{minipage}
+
+    \vspace{0.3cm}
+
+    % 分类号
+    \noindent
+    \hfill{\fontsize{12pt}{12pt}\selectfont KJ/JS(XX)1021-2XX}\hspace{1cm}
+
+    \vspace{0.2cm}
+
+    % 水平分割线
+    \noindent
+    \rule{\textwidth}{1.5pt}
+
+    \vspace{2.5cm}
+
+    % 主标题区域
     \centering
+    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti "XXX"项目 \par}
 
-    % 上边距
-    \vspace*{2cm}
 
-    % 项目名称 - 黑体一号，居中显示，加粗
-    {\fontsize{26pt}{26pt}\selectfont\bfseries\heiti 项目文档 \par}
-
-    \vspace{1cm}
-
-    % 文档类型 - 黑体四号
-    {\fontsize{14pt}{14pt}\selectfont\bfseries\heiti 技术文档 \par}
+    % 副标题
+    {\fontsize{28pt}{28pt}\selectfont\bfseries\heiti 2025年 12 月合同节点考核测试大纲 \par}
 
     \vspace{2cm}
 
-    % 信息表格 - 宋体四号，居中显示
-    \begin{tabular}{|c|c|}
+    \vspace{1.5cm}
+
+    % 表格
+    \centering
+    \setlength{\tabcolsep}{15pt}
+    \renewcommand{\arraystretch}{1.8}
+    {\fontsize{11pt}{11pt}\selectfont
+    \begin{tabular}{|c|c|c|}
         \hline
-        \multicolumn{2}{|c|}{\textbf{文档信息}} \\
+        \bfseries 校对 & \bfseries 审核 & \bfseries 批准 \\
         \hline
-        项目名称 & 示例项目 \\
+        日期 & 日期 & 日期 \\
         \hline
-        编制部门 & 技术部 \\
+        编制 & 会签 & 标检 \\
         \hline
-        编制人员 & 开发者 \\
-        \hline
-        编制日期 & 2024-12-25 \\
-        \hline
-        版本号 & 1.0 \\
-        \hline
-        状态 & 草稿 \\
+        日期 & 日期 & 日期 \\
         \hline
     \end{tabular}
+    }
 
-    \vspace{3cm}
+    \vspace{2.5cm}
 
-    % 脚注
-    {\fontsize{10.5pt}{10.5pt}\selectfont
-        \vfill
-        本文档为机密文件，仅供指定人员使用。 \\
-        未经授权，不得复制或传播。
-    \par}
+    % 底部水平线
+    \noindent
+    \rule{\textwidth}{1.5pt}
+
+    \vspace{1.5cm}
+
+    % 组织信息
+    {\fontsize{14pt}{14pt}\selectfont\bfseries\heiti 国防科技大学计算机学院 \par}
 
 \end{titlepage}
 
