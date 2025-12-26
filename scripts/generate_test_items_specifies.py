@@ -141,7 +141,10 @@ class TestItemsSpecifiesGenerator:
         # 清理标识中的中文冒号
         test_id = test_id.replace('：', '')
 
-        caption = f"表 {table_counter} {test_name}测试"
+        # 转义测试项名称中的LaTeX特殊字符
+        escaped_test_name = self._format_field_value(test_name)
+
+        caption = f"表 {table_counter} {escaped_test_name}测试"
         latex_lines.append(f"\\caption{{{caption}}}")
 
         # 使用 tabular 环境，4 列设计避免 tabularx 的兼容性问题
@@ -154,7 +157,8 @@ class TestItemsSpecifiesGenerator:
         # 调整表格格式：增加左侧边框间距（解决左侧边框太近问题），增加行间距30%
         latex_lines.append("\\renewcommand{\\arraystretch}{1.4}")  # 行间距提高40%
         # 在第一列左侧添加3pt空白解决左侧边框太近问题，并微调列宽以避免过宽
-        latex_lines.append("\\begin{tabular}{|@{\\hspace{3pt}}p{2.9cm}|@{\\hspace{3pt}}p{6cm}|@{\\hspace{3pt}}p{1.6cm}|@{\\hspace{3pt}}p{4cm}|}")
+        # 使用m{}列类型使所有单元格垂直居中
+        latex_lines.append("\\begin{tabular}{|@{\\hspace{3pt}}m{2.9cm}|@{\\hspace{1pt}}m{6cm}|@{\\hspace{1pt}}m{1.6cm}|@{\\hspace{1pt}}m{4cm}|}")
         latex_lines.append("\\hline")
 
         # 第一行：4个独立的单元格（测试项名称、测试项名称值、标识、标识值），框架词语加粗
@@ -178,8 +182,8 @@ class TestItemsSpecifiesGenerator:
             value = test_item.get(field_key, '')
             formatted_value = self._format_field_value(value)
 
-            # 字段名使用 \textbf{} 加粗，内容区域合并3列（宽度 6+1.6+4=11.6cm）
-            latex_lines.append(f"\\textbf{{{field_label}}} & \\multicolumn{{3}}{{p{{11.6cm}}|}}{{{formatted_value}}} \\\\")
+            # 字段名使用 \textbf{} 加粗，内容区域合并3列（宽度 6+1.6+4=11.6cm），使用m{}列类型垂直居中
+            latex_lines.append(f"\\textbf{{{field_label}}} & \\multicolumn{{3}}{{m{{11.6cm}}|}}{{{formatted_value}}} \\\\")
             latex_lines.append("\\hline")
 
         latex_lines.append("\\end{tabular}")
@@ -212,13 +216,15 @@ class TestItemsSpecifiesGenerator:
                     # 为了避免PDF书签和目录中的括号问题，
                     # 使用统一的格式：模块名 模块ID（用破折号或其他分隔符）
                     # 两个标题都使用同样的格式
-                    title = f"{module_name} {module_id}"
+                    escaped_module_name = self._format_field_value(module_name)
+                    escaped_module_id = self._format_field_value(module_id)
+                    title = f"{escaped_module_name} {escaped_module_id}"
 
-                    # 生成章节标题（不带[]short title，让LaTeX自动处理）
+                    # 生成章节标题，使用[短标题]格式以确保目录中的特殊字符正确处理
                     if level == 0:
-                        latex_lines.append(f"\\section{{{title}}}")
+                        latex_lines.append(f"\\section[{title}]{{{title}}}")
                     else:
-                        latex_lines.append(f"\\subsection{{{title}}}")
+                        latex_lines.append(f"\\subsection[{title}]{{{title}}}")
 
                     # 递归处理模块下的子项
                     latex_lines.append(self._process_directory(item, level + 1))

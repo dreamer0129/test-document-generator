@@ -166,7 +166,7 @@ class DocumentBuilder:
             return False
 
     def compile_latex(self, doc_info):
-        """使用xelatex编译LaTeX文件"""
+        """使用xelatex编译LaTeX文件（编译两次以正确生成目录）"""
         doc_name = doc_info["name"]
         doc_dir = self.project_root / doc_name
         main_file = doc_info["main_file"]
@@ -184,36 +184,50 @@ class DocumentBuilder:
             print(f"❌ LaTeX文件不存在: {latex_file}")
             return False
 
+        all_stdout = ""  # 收集所有编译输出
+        has_errors = False
+        pdf_file = None
+
         try:
-            # 运行xelatex编译（使用nonstopmode允许生成PDF即使有错误）
-            cmd = [
-                "xelatex",
-                "-interaction=nonstopmode",
-                main_file
-            ]
+            # 编译两次以正确生成目录、书签等
+            for i in range(1, 3):
+                print(f"第 {i} 次编译...")
 
-            result = subprocess.run(
-                cmd,
-                cwd=str(doc_dir),
-                capture_output=True,
-                text=True,
-                timeout=120
-            )
+                cmd = [
+                    "xelatex",
+                    "-interaction=nonstopmode",
+                    main_file
+                ]
 
-            pdf_file = doc_dir / doc_info["output_pdf"]
-            if not pdf_file.exists():
-                print(f"❌ PDF文件生成失败: {pdf_file}")
-                print("编译日志:")
-                print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
-                return False
+                result = subprocess.run(
+                    cmd,
+                    cwd=str(doc_dir),
+                    capture_output=True,
+                    text=True,
+                    timeout=120
+                )
 
-            # 检查是否有致命错误
-            if "Fatal error" in result.stdout or "Emergency stop" in result.stdout:
+                all_stdout += result.stdout
+
+                # 检查是否有致命错误
+                if "Fatal error" in result.stdout or "Emergency stop" in result.stdout:
+                    has_errors = True
+                    print(f"⚠️  第 {i} 次编译有致命错误")
+                    for line in result.stdout.split('\n'):
+                        if '!' in line or 'Error' in line:
+                            print(f"  {line}")
+
+                pdf_file = doc_dir / doc_info["output_pdf"]
+                if not pdf_file.exists() and i == 2:
+                    print(f"❌ PDF文件生成失败: {pdf_file}")
+                    print("编译日志（最后2000字符）:")
+                    print(all_stdout[-2000:] if len(all_stdout) > 2000 else all_stdout)
+                    return False
+
+            print(f"✅ 编译完成（共2次）")
+
+            if has_errors:
                 print(f"⚠️  {doc_name} 编译有错误（但PDF已生成）")
-                print("错误信息:")
-                for line in result.stdout.split('\n'):
-                    if '!' in line or 'Error' in line:
-                        print(f"  {line}")
             else:
                 print(f"✅ {doc_name} PDF编译成功")
 
