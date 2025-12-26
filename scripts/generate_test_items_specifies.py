@@ -17,6 +17,7 @@ data/01-test-data/下的测试项按照文件夹进行模块化组织：
   - 每个测试项表格放在对应章节下
   - 章节标题格式：模块名 (模块ID)
   - 子章节标题格式：子模块名 (子模块ID)
+  - 测试项作为最后一级标题，标题格式：测试项名 (测试项ID)
 """
 
 import sys
@@ -126,6 +127,47 @@ class TestItemsSpecifiesGenerator:
         result = result.replace(')', '\\textit{)}')
         return result
 
+    def _generate_test_item_title(self, test_item: Dict, level: int) -> str:
+        """生成测试项的标题
+
+        Args:
+            test_item: 测试项数据
+            level: 标题层级
+                -1: 独立测试项（三级标题 \\subsubsection）
+                 0: 四级标题 \\paragraph
+                 1: 五级标题 \\subparagraph
+                >=2: 无编号粗体标题
+        """
+        test_name = test_item.get('测试项名称', '未命名')
+        test_id = test_item.get('标识', '')
+
+        # 清理标识中的中文冒号
+        test_id = test_id.replace('：', '')
+
+        # 转义测试项名称中的LaTeX特殊字符，但保留中文括号
+        escaped_test_name = self._format_field_value(test_name)
+        escaped_test_id = self._format_field_value(test_id)
+
+        # 恢复括号（_format_field_value 将括号转义为 \textit{(} 和 \textit{)}）
+        escaped_test_name = escaped_test_name.replace('\\textit{(}', '(').replace('\\textit{)}', ')')
+        escaped_test_id = escaped_test_id.replace('\\textit{(}', '(').replace('\\textit{)}', ')')
+
+        title = f"{escaped_test_name}（{escaped_test_id}）"
+
+        # 根据层级选择标题命令
+        if level == -1:
+            # 独立测试项，作为三级标题
+            return f"\\subsubsection[{title}]{{{title}}}"
+        elif level == 0:
+            # 测试项作为四级标题
+            return f"\\paragraph[{title}]{{{title}}}"
+        elif level == 1:
+            # 测试项作为五级标题
+            return f"\\subparagraph[{title}]{{{title}}}"
+        else:
+            # 测试项作为六级或更深，使用无编号粗体标题
+            return f"\\noindent\\textbf{{{title}}}\\\\"
+
     def _generate_test_item_table(self, test_item: Dict, table_counter: int) -> str:
         """生成单个测试项的LaTeX表格"""
         latex_lines = []
@@ -192,8 +234,14 @@ class TestItemsSpecifiesGenerator:
 
         return "\n".join(latex_lines)
 
-    def _process_directory(self, dir_path: Path, level: int = 0) -> str:
-        """递归处理目录，生成LaTeX内容"""
+    def _process_directory(self, dir_path: Path, level: int = 0, in_module_level: int = -1) -> str:
+        """递归处理目录，生成LaTeX内容
+
+        Args:
+            dir_path: 当前目录路径
+            level: 递归深度（用于调试）
+            in_module_level: 当前在模块中的层级，-1表示不在模块内
+        """
         latex_lines = []
 
         if not dir_path.exists() or not dir_path.is_dir():
@@ -228,19 +276,37 @@ class TestItemsSpecifiesGenerator:
                     else:
                         latex_lines.append(f"\\subparagraph[{title}]{{{title}}}")
 
-                    # 递归处理模块下的子项
-                    latex_lines.append(self._process_directory(item, level + 1))
+                    # 递归处理模块下的子项，重置in_module_level=0（新的模块开始）
+                    latex_lines.append(self._process_directory(item, level + 1, 0))
 
             elif self._is_test_item(item):
                 # 该项是测试项（直接包含plan.yaml）
                 plan_file = item / "plan.yaml"
-                test_item = self._load_yaml_file(plan_file)
+                test_item_data = self._load_yaml_file(plan_file)
 
-                if test_item:
+                if test_item_data:
+                    # 生成测试项标题
+                    # 如果不在模块内（in_module_level=-1），使用-1表示独立测试项（三级标题）
+                    # 如果在模块内，使用in_module_level
+                    title_level = -1 if in_module_level == -1 else in_module_level
+                    title_content = self._generate_test_item_title(test_item_data, title_level)
+                    latex_lines.append(title_content)
+
+                    # 生成测试项表格
                     self.section_number += 1
-                    table_content = self._generate_test_item_table(test_item, self.section_number)
+                    table_content = self._generate_test_item_table(test_item_data, self.section_number)
                     latex_lines.append(table_content)
                     latex_lines.append("")  # 添加空行分隔
+
+            else:
+                # 既不是模块也不是测试项，可能是普通目录
+                # 如果在模块内，保持in_module_level不变（不增加，因为不是模块也不是测试项）
+                # 如果不在模块内，保持-1
+                next_in_module_level = in_module_level
+                if in_module_level >= 0:
+                    # 在模块内，但这不是模块或测试项，所以不增加模块层级
+                    pass
+                latex_lines.append(self._process_directory(item, level + 1, next_in_module_level))
 
         return "\n".join(latex_lines)
 
@@ -250,7 +316,7 @@ class TestItemsSpecifiesGenerator:
             print(f"Error: Test data directory not found: {self.test_data_dir}", file=sys.stderr)
             return ""
 
-        latex_content = self._process_directory(self.test_data_dir)
+        latex_content = self._process_directory(self.test_data_dir, level=0, in_module_level=-1)
         return latex_content
 
 
