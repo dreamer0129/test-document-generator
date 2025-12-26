@@ -13,10 +13,10 @@ data/01-test-data/下的测试项按照文件夹进行模块化组织：
   - 每个模块可包含子模块（子文件夹）
 
 文档结构：
-  - 每个模块为一个\section{}
-  - 每个子模块为一个\subsection{}
+  - 每个模块从三级标题（\\subsubsection）开始，每个子模块从四级标题（\\paragraph）开始，子子模块从五级标题（\\subparagraph）开始
   - 每个测试项表格放在对应章节下
   - 章节标题格式：模块名 (模块ID)
+  - 子章节标题格式：子模块名 (子模块ID)
 """
 
 import sys
@@ -222,9 +222,11 @@ class TestItemsSpecifiesGenerator:
 
                     # 生成章节标题，使用[短标题]格式以确保目录中的特殊字符正确处理
                     if level == 0:
-                        latex_lines.append(f"\\section[{title}]{{{title}}}")
+                        latex_lines.append(f"\\subsubsection[{title}]{{{title}}}")
+                    elif level == 1:
+                        latex_lines.append(f"\\paragraph[{title}]{{{title}}}")
                     else:
-                        latex_lines.append(f"\\subsection[{title}]{{{title}}}")
+                        latex_lines.append(f"\\subparagraph[{title}]{{{title}}}")
 
                     # 递归处理模块下的子项
                     latex_lines.append(self._process_directory(item, level + 1))

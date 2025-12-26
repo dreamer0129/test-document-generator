@@ -40,7 +40,7 @@
 % ============================================================================
 
 % 启用 subsubsection 编号（默认 book 类 secnumdepth 为 2，只编号到 subsection）
-\setcounter{secnumdepth}{3}
+\setcounter{secnumdepth}{5}
 
 % 启用目录显示 subsubsection（默认 book 类 tocdepth 为 2，只显示到 subsection）
 \setcounter{tocdepth}{3}
@@ -49,6 +49,8 @@
 \renewcommand{\thesection}{\arabic{section}}
 \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
 \renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\theparagraph}{\thesubsubsection.\arabic{paragraph}}
+\renewcommand{\thesubparagraph}{\theparagraph.\arabic{subparagraph}}
 
 % 一级标题：宋体五号加粗，段前 6 磅，段后 6 磅
 \titleformat{\section}
@@ -75,6 +77,24 @@
     {1em}
     {}
 \titlespacing{\subsubsection}
+    {0pt}{6pt}{6pt}
+
+% 四级标题
+\titleformat{\paragraph}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries\raggedright}
+    {\theparagraph}
+    {1em}
+    {}
+\titlespacing{\paragraph}
+    {0pt}{6pt}{6pt}
+
+% 五级标题
+\titleformat{\subparagraph}
+    {\normalfont\fontsize{10.5pt}{10.5pt}\bfseries\raggedright}
+    {\thesubparagraph}
+    {1em}
+    {}
+\titlespacing{\subparagraph}
     {0pt}{6pt}{6pt}
 
 % ============================================================================
